@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block title %}Вхід{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-5 offset-md-3 col-lg-4 offset-lg-4">
+        <div class="card shadow-sm mt-4">
+            <div class="card-header text-center"><h4 class="mb-0">Вхід у систему</h4></div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.username.label }}</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="text-danger small">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.password.label }}</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                        <div class="text-danger small">{{ form.password.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100">Увійти</button>
+                </form>
+            </div>
+            <div class="card-footer text-center text-muted">
+                Ще немає акаунту? <a href="{% url 'users:register' %}">Зареєструйтеся</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

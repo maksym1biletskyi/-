@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'news:article_list' %}">Статті</a></li>
+                <li class="breadcrumb-item active">{{ article.title|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <article class="card shadow-sm mb-4">
+            {% if article.image %}
+            <img src="{{ article.image.url }}" class="card-img-top" alt="{{ article.title }}"
+                 style="max-height: 400px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h1 class="card-title h2">{{ article.title }}</h1>
+                    {% if article.status == 'draft' %}
+                    <span class="badge bg-warning text-dark">Чернетка</span>
+                    {% endif %}
+                </div>
+                <p class="text-muted mb-3">
+                    Автор: <a href="{% url 'news:user_articles' article.author.username %}">{{ article.author.username }}</a>
+                    · {{ article.created_at|date:"d.m.Y H:i" }}
+                    {% if article.updated_at != article.created_at %}
+                    · <small>оновлено {{ article.updated_at|date:"d.m.Y" }}</small>
+                    {% endif %}
+                </p>
+
+                {% if article.tags.all %}
+                <div class="mb-3">
+                    {% for tag in article.tags.all %}
+                    <a href="{% url 'news:article_list' %}?tag={{ tag.slug }}"
+                       class="badge bg-secondary text-decoration-none me-1">{{ tag.name }}</a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <div class="article-text" style="line-height: 1.8;">
+                    {{ article.text|linebreaks }}
+                </div>
+
+                {% if user == article.author or user.is_staff %}
+                <hr>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'news:article_update' article.pk %}" class="btn btn-outline-primary btn-sm">✏️ Редагувати</a>
+                    <a href="{% url 'news:article_delete' article.pk %}" class="btn btn-outline-danger btn-sm">🗑️ Видалити</a>
+                </div>
+                {% endif %}
+            </div>
+        </article>
+
+        <!-- Коментарі -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header">
+                <strong>Коментарі ({{ comments.count }})</strong>
+            </div>
+            <div class="card-body">
+                {% for comment in comments %}
+                <div class="border-bottom mb-3 pb-3">
+                    <div class="d-flex justify-content-between">
+                        <strong>
+                            <a href="{% url 'news:user_comments' comment.author.username %}"
+                               class="text-decoration-none">{{ comment.author.username }}</a>
+                        </strong>
+                        <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p class="mb-1 mt-1">{{ comment.text }}</p>
+                    {% if user == comment.author or user.is_staff %}
+                    <form method="post" action="{% url 'news:comment_delete' comment.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0"
+                                onclick="return confirm('Видалити коментар?')">Видалити</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted">Коментарів ще немає. Будьте першим!</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Додати коментар</strong></div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ comment_form.text }}
+                    <button type="submit" class="btn btn-primary mt-2">Відправити</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <a href="{% url 'users:login' %}">Увійдіть</a>, щоб залишити коментар.
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Коментарі {{ profile_user.username }}{% endblock %}
+{% block content %}
+<h2>Коментарі користувача <strong>{{ profile_user.username }}</strong></h2>
+<p><a href="{% url 'news:user_articles' profile_user.username %}" class="btn btn-outline-secondary btn-sm">← Статті</a></p>
+
+{% if comments %}
+    {% for comment in comments %}
+    <div class="card mb-2 shadow-sm">
+        <div class="card-body">
+            <p class="mb-1">{{ comment.text }}</p>
+            <small class="text-muted">
+                До статті: <a href="{% url 'news:article_detail' comment.article.pk %}">{{ comment.article.title }}</a>
+                · {{ comment.created_at|date:"d.m.Y H:i" }}
+            </small>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="alert alert-info">Коментарів ще немає.</div>
+{% endif %}
+{% endblock %}

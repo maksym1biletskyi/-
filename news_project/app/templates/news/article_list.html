@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Усі публічні статті{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-9">
+        <h2 class="mb-4">
+            {% if selected_tag %}
+                Статті з тегом: <span class="badge bg-primary">{{ selected_tag.name }}</span>
+                <a href="{% url 'news:article_list' %}" class="btn btn-sm btn-outline-secondary ms-2">✕ Скасувати фільтр</a>
+            {% else %}
+                Публічні статті
+            {% endif %}
+        </h2>
+
+        {% if articles %}
+            {% for article in articles %}
+            <div class="card article-card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{% url 'news:article_detail' article.pk %}" class="text-decoration-none text-dark">
+                            {{ article.title }}
+                        </a>
+                    </h5>
+                    <p class="card-text text-muted">{{ article.text|truncatewords:30 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            {% for tag in article.tags.all %}
+                            <a href="{% url 'news:article_list' %}?tag={{ tag.slug }}"
+                               class="badge bg-secondary text-decoration-none me-1">{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                        <small class="text-muted">
+                            <a href="{% url 'news:user_articles' article.author.username %}"
+                               class="text-muted text-decoration-none">{{ article.author.username }}</a>
+                            · {{ article.created_at|date:"d.m.Y" }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">Статей не знайдено.</div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header"><strong>Теги</strong></div>
+            <div class="card-body">
+                {% for tag in tags %}
+                <a href="{% url 'news:article_list' %}?tag={{ tag.slug }}"
+                   class="badge bg-{% if selected_tag.slug == tag.slug %}primary{% else %}light text-dark{% endif %} me-1 mb-1 tag-badge">
+                    {{ tag.name }}
+                </a>
+                {% empty %}
+                <small class="text-muted">Теги відсутні</small>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

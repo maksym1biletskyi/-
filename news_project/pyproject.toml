@@ -1,0 +1,13 @@
+[project]
+name = "news-project"
+version = "0.1.0"
+description = "Система керування новинами - Django додаток"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "django>=5.0",
+    "pillow>=10.0",
+]
+
+[tool.uv]
+dev-dependencies = []

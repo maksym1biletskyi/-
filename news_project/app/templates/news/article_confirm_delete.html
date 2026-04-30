@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Видалити статтю{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">Підтвердження видалення</div>
+            <div class="card-body">
+                <p>Ви дійсно хочете видалити статтю <strong>"{{ article.title }}"</strong>?</p>
+                <p class="text-muted small">Цю дію неможливо скасувати.</p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Так, видалити</button>
+                    <a href="{% url 'news:article_detail' article.pk %}" class="btn btn-outline-secondary ms-2">Скасувати</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

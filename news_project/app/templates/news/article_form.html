@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if article %}Редагувати{% else %}Нова стаття{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <h2>{% if article %}Редагувати статтю{% else %}Нова стаття{% endif %}</h2>
+
+        <div class="card shadow-sm mt-3">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.title.label }}</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                        <div class="text-danger small">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.text.label }}</label>
+                        {{ form.text }}
+                        {% if form.text.errors %}
+                        <div class="text-danger small">{{ form.text.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.image.label }}</label>
+                        {% if article.image %}
+                        <div class="mb-2">
+                            <img src="{{ article.image.url }}" style="max-height:120px;" class="rounded">
+                        </div>
+                        {% endif %}
+                        {{ form.image }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.status.label }}</label>
+                        {{ form.status }}
+                        <div class="form-text">Виберіть "Чернетка", щоб стаття не була видима іншим.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">{{ form.tags.label }}</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for checkbox in form.tags %}
+                            <div class="form-check">
+                                {{ checkbox.tag }}
+                                <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                    {{ checkbox.choice_label }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">{{ action }}</button>
+                        <a href="{% if article %}{% url 'news:article_detail' article.pk %}{% else %}{% url 'news:article_list' %}{% endif %}"
+                           class="btn btn-outline-secondary">Скасувати</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

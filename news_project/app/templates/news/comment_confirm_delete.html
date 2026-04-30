@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Видалити коментар{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <div class="card border-danger shadow-sm">
+            <div class="card-header bg-danger text-white">Видалити коментар</div>
+            <div class="card-body">
+                <p>Видалити коментар до статті <strong>"{{ comment.article.title }}"</strong>?</p>
+                <blockquote class="blockquote border-start ps-3">{{ comment.text|truncatechars:100 }}</blockquote>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Видалити</button>
+                    <a href="{% url 'news:article_detail' comment.article.pk %}" class="btn btn-outline-secondary ms-2">Скасувати</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
